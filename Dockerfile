@@ -13,14 +13,14 @@ COPY . /var/www/html/
 # Set working directory
 WORKDIR /var/www/html
 
-# Expose port 80 for web traffic
-EXPOSE 80
-
 # Give Apache permission to read/write files
 RUN chown -R www-data:www-data /var/www/html
 
 # Enable Apache mod_rewrite (optional, useful for routing)
 RUN a2enmod rewrite
 
-# Start Apache in the foreground
-CMD ["apache2-foreground"]
+ENV PORT=10000
+EXPOSE 10000
+
+# Configure Apache for Render's PORT (10000 by default) at container startup.
+CMD ["sh", "-c", "sed -i \"s/Listen 80/Listen ${PORT:-10000}/\" /etc/apache2/ports.conf && sed -i \"s/:80>/:${PORT:-10000}>/\" /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]
